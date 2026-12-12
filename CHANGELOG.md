@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Torque-free rigid body reference** (#211). `references.rigid_body_rhs(w, I)` gives Euler's equations for a torque-free rigid body in the body frame and `references.rigid_body_invariants(w, I)` returns the conserved kinetic energy and squared angular-momentum magnitude (Landau and Lifshitz, *Mechanics*, 3rd ed., section 36). A non-positive or non-finite inertia, or a wrong shape, raises ValueError. Tests cover the symmetric closed form, an RK4 invariant check and a seeded bug with the gyroscopic term removed.
 - **`check_order` hints** (#212). A flat error now also names a missing term in the equations (for example a gyroscopic or a source term) next to a wrong constant.
 - **Benchmark: a seeded bug written by a contributor** (contributed by Daronely; part of #159). Kepler: the two components of the gravitational acceleration are swapped, so the force points along (y, x) instead of (x, y) — the true force mirrored across y = x, pointing along the radius only on the diagonals; energy and angular momentum drift, and every check that evaluates the force sees it. Caught by `mms`, `reference`, `invariant`, `limit` and `patch`, as predicted, and by the plain tests. The benchmark now has 43 bugs, 6 of them from outside contributors.
 - **Benchmark: four seeded bugs written by a contributor** (#201, #202, #204, #205, contributed by Daronely; part of #159). The benchmark now has 42 bugs, 5 of them from outside contributors.
