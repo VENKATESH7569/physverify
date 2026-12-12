@@ -958,6 +958,14 @@ def test_kdv_single_soliton_wide_grid_does_not_overflow():
     assert np.all(np.isfinite(values))
 
 
+def test_rigid_body_invariants_hand_computed():
+    # I = (1, 2, 3), w = (1, 1, 1): T = (1 + 2 + 3) / 2 = 3 and |L|^2 = 1^2 + 2^2 + 3^2 = 14.
+    # Absolute values, so a wrong prefactor in T cannot hide behind comparing T with itself.
+    T, L2 = R.rigid_body_invariants(np.array([1.0, 1.0, 1.0]), np.array([1.0, 2.0, 3.0]))
+    assert T == pytest.approx(3.0)
+    assert L2 == pytest.approx(14.0)
+
+
 def test_rigid_body_symmetric_closed_form_and_invariants():
     # Symmetric body I1 = I2: w3 is constant and (w1, w2) rotates at rate Omega = (I3 - I1) w3 / I1.
     I = np.array([2.0, 2.0, 5.0])
@@ -1003,18 +1011,7 @@ def test_rigid_body_rk4_keeps_invariants_for_asymmetric_body():
     assert abs(L2 - L0) / L0 < 1e-10
 
 
-def test_rigid_body_missing_gyroscopic_term_breaks_invariants():
-    # Seeded bug: the gyroscopic term (the w x (I w) coupling) is removed, leaving w' = 0.
-    # The true dynamics moves w and keeps T and |L|^2 constant; the buggy dynamics freezes w.
-    # Checking invariants along the buggy trajectory against the true invariants detects it:
-    # the buggy trajectory's w stays at w0 while the real solution has moved away.
-    I = np.array([1.0, 2.0, 3.0])
-    w0 = np.array([1.0, 0.3, -0.7])
-    T0, L0 = R.rigid_body_invariants(w0, I)
-
-    def buggy_rhs(w, I):  # gyroscopic term removed
-        return np.zeros(3, dtype=float)
-
+def test_rigid_body_seeded_bugs_are_caught():
     def rk4(rhs, w, I, dt, steps):
         for _ in range(steps):
             k1 = rhs(w, I)
@@ -1024,20 +1021,32 @@ def test_rigid_body_missing_gyroscopic_term_breaks_invariants():
             w = w + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
         return w
 
-    w_true = rk4(R.rigid_body_rhs, w0.copy(), I, 1e-2, 200)
-    w_bug = rk4(buggy_rhs, w0.copy(), I, 1e-2, 200)
+    # Seeded bug 1: the gyroscopic term is removed, leaving w' = 0. That keeps T and |L|^2
+    # constant, so the invariants cannot catch it; only the symmetric closed form can.
+    I_sym = np.array([2.0, 2.0, 5.0])
+    w0_sym = np.array([1.0, 0.5, 2.0])
+    omega = (I_sym[2] - I_sym[0]) * w0_sym[2] / I_sym[0]
+    t = 1.0
+    w_exact = np.array([
+        w0_sym[0] * math.cos(omega * t) - w0_sym[1] * math.sin(omega * t),
+        w0_sym[0] * math.sin(omega * t) + w0_sym[1] * math.cos(omega * t),
+        w0_sym[2],
+    ])
 
-    T_true, L_true = R.rigid_body_invariants(w_true, I)
-    assert abs(T_true - T0) / T0 < 1e-8
-    assert abs(L_true - L0) / L0 < 1e-8
+    def buggy_rhs(w, I):  # gyroscopic term removed
+        return np.zeros(3, dtype=float)
 
-    # Buggy trajectory is wrong (stuck at initial state) even though its own T,L2 are unchanged.
-    assert np.allclose(w_bug, w0)
-    assert not np.allclose(w_true, w0)
-    # The invariants catch the mismatch when used as a trajectory check: the true solution
-    # reaches a different w with the same invariants; a solver claiming to follow Euler's
-    # equations but returning constant w fails the closed-form/dynamics check above.
-    # Also verify a wrong nonzero coupling (missing division by inertia) drifts invariants.
+    w_bug = rk4(buggy_rhs, w0_sym.copy(), I_sym, 1e-3, 1000)
+    assert np.max(np.abs(w_bug - w_exact)) > 0.1  # frozen at w0_sym, far from the closed form
+    w_true = rk4(R.rigid_body_rhs, w0_sym.copy(), I_sym, 1e-3, 1000)
+    np.testing.assert_allclose(w_true, w_exact, rtol=0, atol=1e-8)
+
+    # Seeded bug 2: the division by inertia is omitted. T stays exactly constant for this
+    # bug, so |L|^2 is the invariant that drifts.
+    I = np.array([1.0, 2.0, 3.0])
+    w0 = np.array([1.0, 0.3, -0.7])
+    T0, L0 = R.rigid_body_invariants(w0, I)
+
     def buggy_rhs_no_div(w, I):
         w1, w2, w3 = w
         I1, I2, I3 = I
@@ -1045,7 +1054,8 @@ def test_rigid_body_missing_gyroscopic_term_breaks_invariants():
 
     w_bad = rk4(buggy_rhs_no_div, w0.copy(), I, 1e-3, 2000)
     T_bad, L_bad = R.rigid_body_invariants(w_bad, I)
-    assert abs(T_bad - T0) / T0 > 1e-3 or abs(L_bad - L0) / L0 > 1e-3
+    assert abs(T_bad - T0) / T0 < 1e-12  # T cannot catch this bug: it stays constant
+    assert abs(L_bad - L0) / L0 > 1e-3
 
 
 def test_rigid_body_rejects_bad_inertia_and_shape():
