@@ -86,6 +86,8 @@ def test_constant_near_misses(tmp_path):
     assert check_value(3.14)[0] == "pi" and check_value(3.1416) is None
     assert check_value(39.47692640889762)[0].startswith("G M_sun") and check_value(4 * np.pi**2) is None
     assert check_value(9.81) is None and check_value(6.674e-11) is None
+    # epsilon_0 changed between CODATA 2018 and 2022; both editions are accepted (#189)
+    assert check_value(8.8541878128e-12) is None and check_value(8.8541878188e-12) is None
     src = tmp_path / "game.py"
     src.write_text("g = 9\nn = 10\nU = 110\nG = 39.47692640889762\nx = 3.14 * 2\n")
     names = [n.constant for n in scan(src)]
