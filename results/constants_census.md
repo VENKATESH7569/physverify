@@ -7,8 +7,11 @@ A value from an older edition that the code says it uses is not counted as a
 bug. A difference in the last digits is counted as a defect only if it is
 larger than the change between editions.
 
-Relative differences below are `package value / reference value - 1`,
-computed from the literals as written in the pinned source files.
+Relative differences below are `package value / reference value - 1`. For
+SciPy they use the runtime values, since SciPy replaces the table entries
+ending in "..." with exact values when it loads (`replace_exact` in
+`_codata.py`); for ASE they use the literals as written in the pinned
+source file.
 
 ## SciPy 1.18.1 (`scipy.constants`)
 
@@ -24,9 +27,10 @@ Constants checked: the 21 constants that are both in SciPy's default set and
 in `physverify.constants`: g, G, c, h, hbar, k_B, e, m_e, m_p, m_n, the
 atomic mass unit, epsilon_0, N_A, R, sigma, the astronomical unit, the light
 year, the parsec, the standard atmosphere, the torr and the nautical mile.
-The last five are hard-coded or derived in `_constants.py` (for example
-`parsec = au / arcsec` and `light_year = Julian_year * c`); the rest come
-from the 2022 table in `_codata.py`.
+The astronomical unit, light year, parsec, torr and nautical mile are
+hard-coded or derived in `_constants.py` (for example
+`parsec = au / arcsec` and `light_year = Julian_year * c`). The standard
+atmosphere and the rest come from the 2022 table in `_codata.py`.
 
 Result: no numeric defect found in SciPy. Every checked value matches the
 CODATA 2022 or exact value, with these differences to note:
@@ -34,8 +38,9 @@ CODATA 2022 or exact value, with these differences to note:
 | Constant | SciPy 1.18.1 | Reference | Relative difference | Reading |
 |---|---|---|---|---|
 | epsilon_0 | 8.8541878188e-12 F/m | 8.8541878128e-12 F/m in `physverify.constants` | +6.776e-10 | SciPy is right. 8.8541878128e-12 is the CODATA 2018 value and 8.8541878188e-12 is the CODATA 2022 value, so the difference is exactly the change between editions. `physverify.constants` accepted only the 2018 value, so a correct 2022 literal was reported as a near miss. Both editions are now accepted, as for m_e, m_p, m_n and the atomic mass unit. |
-| R | 8.314462618 J/(mol K), written with trailing dots in the table | 8.31446261815324 J/(mol K), exact as N_A k_B | -1.843e-11 | Truncation in the printed table, inside the last written digit. Not a defect. |
-| hbar | 1.054571817e-34 J s, written with trailing dots | 1.054571817e-34 J s in `physverify.constants`; h / (2 pi) = 1.0545718176461565e-34 J s | 0 against `physverify.constants`, -6.127e-10 against h / (2 pi) | Both sides carry the same truncated digits. Not a defect. |
+| R | 8.31446261815324 J/(mol K) at runtime | 8.31446261815324 J/(mol K), exact as N_A k_B | 0 | The printed table entry ends in trailing dots, but `replace_exact` restores the exact value when SciPy loads, so the runtime value is not truncated. Not a defect. |
+| hbar | 1.0545718176461565e-34 J s at runtime | 1.054571817e-34 J s in `physverify.constants`; h / (2 pi) = 1.0545718176461565e-34 J s | +6.127e-10 against `physverify.constants`, 0 against h / (2 pi) | SciPy is right. The printed table entry ends in trailing dots, but `replace_exact` restores the full-precision value at load. `physverify.constants` accepted only the rounded value, so a correct full-precision literal was noted as a near miss. Both are now accepted. |
+| sigma | 5.6703744191844314e-08 W m^-2 K^-4 at runtime | 5.670374419e-8 W m^-2 K^-4 in `physverify.constants` | +3.25e-11 | Same gap as hbar, smaller. `physverify.constants` accepted only the rounded value; the full-precision value is now accepted too. |
 | mmHg | set equal to the torr, 101325 / 760 Pa | 133.322387415 Pa for the conventional mmHg, as noted in `physverify.constants` | -1.425e-7 against the conventional mmHg | SciPy aliases `mmHg = torr = atm / 760` in `_constants.py`. The torr value itself is exact. Whether the alias is a defect or a stated simplification is a question for discussion here first, not a report to SciPy. |
 
 One documentation difference: the top of `_codata.py` says CODATA 2022, but
@@ -96,9 +101,10 @@ ASE's default units at these levels, largest for G and k_B.
 ## What this pass does and does not show
 
 Two packages, 21 constants checked in one and 30 table entries in the
-other, no numeric defect in either package. The one fix that came out of
-the pass is in physverify itself: `physverify.constants` now accepts the
-CODATA 2022 epsilon_0 next to the 2018 value, so correct 2022 code is no
-longer noted as a near miss. The counts describe these two packages only;
+other, no numeric defect in either package. The fixes that came out of
+the pass are in physverify itself: `physverify.constants` now accepts the
+CODATA 2022 epsilon_0 next to the 2018 value, and the full-precision hbar
+and sigma next to their rounded values, so correct code is no longer noted
+as a near miss. The counts describe these two packages only;
 they are not an error rate for physics code. Nothing has been reported to
 SciPy or ASE.
