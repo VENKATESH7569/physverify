@@ -142,8 +142,14 @@ Thanks to everyone who has contributed a pull request:
 - [@Mazen-alshryfy](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3AMazen-alshryfy): Kepler orbit and 1D wave references, `brownian_paths`, a seeded bug for the benchmark, docs recipes and pitfalls
 - [@GVourvachakis](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3AGVourvachakis): Ornstein–Uhlenbeck and stochastic heat-mode references
 - [@Tejaa11](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3ATejaa11): geometric Brownian motion reference
-- [@hasan2733](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3Ahasan2733): overflow and underflow fix in the geometric Brownian motion reference
+- [@hasan2733](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3Ahasan2733): KdV single-soliton reference, overflow and underflow fix in the geometric Brownian motion reference
 - [@jseiden12](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3Ajseiden12): leapfrog pitfall in the docs, `check_derivative` corner cases
+- [@Daronely](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3ADaronely): viscous Burgers travelling front reference, five seeded bugs for the benchmark
+- [@AyushPaul26](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3AAyushPaul26): blackbody flux recipe with units
+- [@suirindo](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3Asuirindo): thermodynamic consistency recipe
+- [@Aaditya1305](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3AAaditya1305): docs examples for recovering Runge–Kutta coefficients and testing an autonomous-only stepper
+- [@flaviomartil](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3Aflaviomartil): torque-free rigid body reference, `check_order` hint
+- [@Wareeday](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3AWareeday): constants census of SciPy and ASE, CODATA 2022 `epsilon_0` and full-precision `hbar` and `sigma` in `physverify.constants`
 
 ## Contributing, citing, licence
 
