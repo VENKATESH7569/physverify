@@ -149,6 +149,7 @@ Thanks to everyone who has contributed a pull request:
 - [@suirindo](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3Asuirindo): thermodynamic consistency recipe
 - [@Aaditya1305](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3AAaditya1305): docs examples for recovering Runge–Kutta coefficients and testing an autonomous-only stepper
 - [@flaviomartil](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3Aflaviomartil): torque-free rigid body reference, `check_order` hint
+- [@Wareeday](https://github.com/rcgiri-physics/physverify/pulls?q=is%3Apr+is%3Amerged+author%3AWareeday): constants census of SciPy and ASE, CODATA 2022 `epsilon_0` and full-precision `hbar` and `sigma` in `physverify.constants`
 
 ## Contributing, citing, licence
 
