@@ -12,19 +12,24 @@ import numpy as np
 from .checks import EXACT, FAIL, INCONCLUSIVE, PASS, OrderResult, Result
 
 
-def check_time_grid(t, t0: float, t_end: float, rtol: float = 1e-12) -> Result:
+def check_time_grid(t, t0: float, t_end: float, rtol: float | None = None) -> Result:
     """Check increasing output times before comparing solutions at t_end.
 
     Allow round-off at either boundary relative to the larger absolute
-    endpoint. The first output need not include the initial condition.
+    endpoint. The default relative tolerance grows with the number of
+    steps to allow accumulated round-off from repeated addition:
+    four times the number of samples times machine epsilon. An explicit
+    rtol replaces this default. The initial condition may be omitted.
     """
     if not (math.isfinite(t0) and math.isfinite(t_end) and t0 < t_end):
         raise ValueError("expected finite endpoints with t0 < t_end")
-    if not math.isfinite(rtol) or rtol < 0:
-        raise ValueError("rtol must be finite and non-negative")
     times = np.asarray(t, dtype=float)
     if times.ndim != 1 or not times.size:
         return Result(FAIL, "expected a nonempty one-dimensional time grid")
+    if rtol is None:
+        rtol = 4 * times.size * np.finfo(float).eps
+    if not math.isfinite(rtol) or rtol < 0:
+        raise ValueError("rtol must be finite and non-negative")
     tol = rtol * max(abs(t0), abs(t_end))
     for i, time in enumerate(times):
         if not math.isfinite(time):

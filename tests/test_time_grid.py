@@ -40,3 +40,15 @@ def test_shifted_grid_and_invalid_parameters():
         check_time_grid([0, 1], 0, 1, rtol=-1)
     with pytest.raises(ValueError, match="endpoints"):
         check_time_grid([0, 1], 1, 0)
+
+
+def test_accumulated_roundoff_allows_long_runs_but_not_missing_steps():
+    times = [0.0]
+    for _ in range(100_000):
+        times.append(times[-1] + 1e-5)
+
+    result = check_time_grid(times, 0, 1)
+    assert result.ok
+    assert f"{4 * len(times) * np.finfo(float).eps:.6g}" in result.message
+    assert check_time_grid(times, 0, 1, rtol=1e-12).failed
+    assert check_time_grid(times[:-1], 0, 1).failed
